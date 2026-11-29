@@ -7,6 +7,7 @@ import zlib
 from glob import glob
 from pathlib import Path
 
+import torch
 from setuptools import setup
 from torch.utils.cpp_extension import CUDAExtension, BuildExtension
 
@@ -76,8 +77,10 @@ def download_blue_noise() -> bool:
 
 
 # set up compiler flags
-cxx_flags = ['/std:c++17' if os.name == 'nt' else '-std=c++17']
-nvcc_flags = ['-std=c++17']
+cxx_flags, nvcc_flags = [], []
+if int(torch.__version__.split('.')[0]) < 2:  # torch 1.x defaults to C++14
+    cxx_flags.append('/std:c++17' if os.name == 'nt' else '-std=c++17')
+    nvcc_flags.append('-std=c++17')
 if ENABLE_FASTMATH:
     cxx_flags.append('-O3')
     nvcc_flags.append('-O3')
