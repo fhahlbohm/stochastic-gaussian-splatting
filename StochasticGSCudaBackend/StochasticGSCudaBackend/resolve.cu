@@ -252,9 +252,9 @@ __global__ void resolve_cu(
             const float history_mass = history_weight_mass[pixel_idx];
             weight_mass = history_mass + weight_mass_spatial;
             const float history_factor = history_mass / weight_mass;
-            color = lerp(color_spatial, history_image[pixel_idx], history_factor);
-            depth = lerp(depth_spatial, history_depth[pixel_idx], history_factor);
-            alpha = lerp(alpha_spatial, history_alpha[pixel_idx], history_factor);
+            color = lerpf(color_spatial, history_image[pixel_idx], history_factor);
+            depth = lerpf(depth_spatial, history_depth[pixel_idx], history_factor);
+            alpha = lerpf(alpha_spatial, history_alpha[pixel_idx], history_factor);
             break;
         }
         case TemporalMode::Reproject: {
@@ -327,14 +327,14 @@ __global__ void resolve_cu(
 
             // soft history rejection with velocity-adaptive confidence half-extents
             const float velocity = length(position - previous_position);
-            const float gamma = lerp(gamma_static, gamma_motion, fminf(velocity / velocity_threshold, 1.0f));
+            const float gamma = lerpf(gamma_static, gamma_motion, fminf(velocity / velocity_threshold, 1.0f));
             const float3 extent = fmaxf(gamma * standard_deviation, make_float3(min_extent_luma, min_extent_chroma, min_extent_chroma));
             const float3 discrepancy = fabs(rgb_to_ycocg(color_history) - mean) / extent;
             const float distance = fmaxf(discrepancy.x, fmaxf(discrepancy.y, discrepancy.z));
             const float discount = distance > 1.0f ? history_weight / distance : history_weight;
-            color = lerp(color_spatial, color_history, discount);
-            depth = lerp(depth_spatial, depth_history, discount);
-            alpha = lerp(alpha_spatial, alpha_history, discount);
+            color = lerpf(color_spatial, color_history, discount);
+            depth = lerpf(depth_spatial, depth_history, discount);
+            alpha = lerpf(alpha_spatial, alpha_history, discount);
             // steady-state weight mass, used once the camera stops
             weight_mass = weight_mass_spatial / (1.0f - discount);
             break;
